@@ -1,7 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/skill-gap", "destination": "/index.html" },
-    { "source": "/skill-gap/(.*)", "destination": "/index.html" }
-  ]
+  "framework": "container"
 }

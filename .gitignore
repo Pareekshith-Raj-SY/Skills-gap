@@ -1,0 +1,7 @@
+out/
+out-test/
+data/
+*.class
+*.ser
+sources.txt
+test-sources.txt
