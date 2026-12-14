@@ -30,7 +30,7 @@ public class PageRenderer {
         StringBuilder h = new StringBuilder(24_000);
         h.append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">")
          .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">")
-         .append("<title>Skill GAP — Student Skill Analysis &amp; Learning Roadmap (Java OOP)</title>")
+         .append("<title>Skill Gap Student Analysis Performance</title>")
          .append("<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">")
          .append("<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>")
          .append("<link href=\"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\">")
@@ -59,7 +59,7 @@ public class PageRenderer {
         h.append("</main>");
 
         h.append("<footer class=\"footer\"><div class=\"container footer-inner\">")
-         .append("<span>Skill GAP Student Skill Analysis &bull; Built with Java 21 OOP (JDK HttpServer) &amp; InsForge</span>")
+         .append("<span>Skill Gap Student Analysis Performance &bull; Built by <strong>Pareekshith Raj</strong> &bull; Pure Java 21 OOP (JDK HttpServer) &amp; InsForge</span>")
          .append("<a href=\"https://insforge.dev\" target=\"_blank\" rel=\"noopener noreferrer\">Powered by InsForge</a>")
          .append("</div></footer></body></html>");
         return h.toString();
@@ -73,7 +73,7 @@ public class PageRenderer {
          .append("<path d=\"M12 2L21 7V17L12 22L3 17V7L12 2Z\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linejoin=\"round\"/>")
          .append("<path d=\"M12 7L17 10V15.5L12 18.5L7 15.5V10L12 7Z\" fill=\"currentColor\" fill-opacity=\"0.22\" stroke=\"currentColor\" stroke-width=\"1.6\"/>")
          .append("</svg></span>")
-         .append("<span class=\"brand-text\"><strong>Skill GAP</strong><small>Java OOP &bull; InsForge Sync</small></span></a>");
+         .append("<span class=\"brand-text\"><strong>Skill Gap</strong><small>Student Analysis Performance</small></span></a>");
 
         h.append("<div class=\"topbar-actions\">");
         if (session.isAuthenticated()) {
