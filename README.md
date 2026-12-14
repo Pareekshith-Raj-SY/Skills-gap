@@ -1,29 +1,28 @@
-# SkillBridge
+# Skill GAP — Student Skill Analysis & Learning Roadmap
 
-Flutter web + Firebase (Auth, Firestore, Storage, Hosting, Cloud Functions), Riverpod, GoRouter, FL Chart, PDF export.
+Analyze student skill gaps against target tech roles, visualize readiness scores with an interactive SVG competency radar, and follow a personalized learning roadmap backed by InsForge.
 
-## Setup
-1. `flutter create . --platforms web` (generates missing platform files; keeps `lib/`), then `flutter pub get`
-2. Create a Firebase project; enable Auth (Email/Password), Firestore, Storage; Functions needs the Blaze plan.
-3. `dart pub global activate flutterfire_cli && flutterfire configure` then put the generated values into `lib/core/utils/firebase_initializer.dart` (or use `DefaultFirebaseOptions`).
-4. `cd functions && npm install && cd ..`
-5. `firebase deploy --only firestore:rules,firestore:indexes,storage,functions`
-6. Create the first admin (service-account key required, never commit it):
-   `GOOGLE_APPLICATION_CREDENTIALS=./serviceAccount.json node scripts/create_first_admin.js admin@college.edu "Admin Name"`
-   Further admins/mentors are created by an admin (Mentors page → Add mentor; callable `createAdmin`).
-7. `flutter build web && firebase deploy --only hosting`
+## Live Links
 
-## Roles & security
-- Public registration creates **students only** (enforced in Firestore rules). Mentors/admins are provisioned via Cloud Functions / Admin SDK.
-- Router guards + Firestore/Storage rules enforce role access. Students must verify email.
-- Mentors can only access students assigned to them (`mentorAssignments/{mentorId}_{studentId}`).
+- **Vercel Production**: https://skill-gap-insforge.vercel.app
+- **Vercel `/skill-gap` Route**: https://skill-gap-insforge.vercel.app/skill-gap
+- **InsForge Function Source**: https://sz2ur75g.function2.insforge.app/skill-gap
 
-## Scoring (transparent)
-Level = weighted average of available sources (self 20%, test 40%, mentor-verified 40%). Gap = required − level. Readiness = Σmin(level, required) ÷ Σrequired. Sources are stored separately in `studentSkills`.
+## Features
 
-## Known limitations
-- Assessment grading runs client-side and `correctIndex` is readable by students; move grading to a Cloud Function before using assessments for high-stakes decisions.
-- Test scores are written by the client; the rules limit fields but cannot prove authenticity.
-- Career skill requirements are built-in defaults in `shared/models/skill_model.dart` (not yet editable in the admin UI).
-- Learning resources are generic suggestions, not curated links.
-- Code was written without running `flutter analyze`/build; expect to fix small compile issues on first build.
+- **Target Role Benchmarks**: Filter roles by category, inspect salary ranges and skill requirements, or create custom target roles when signed in.
+- **Skill Proficiency Matrix**: Rate current proficiency from `0` (None) to `5` (Expert) with weighted readiness scoring (`critical`, `high`, `medium` priorities).
+- **Competency Radar & Category Mastery**: Live SVG radar chart comparing your skill footprint against the role target, plus per-category mastery progress bars.
+- **Personalized Learning Roadmap**: Auto-generated prioritized study tasks with status filtering (`All`, `To Do`, `In Progress`, `Completed`), custom task creation, and study notes.
+- **InsForge Cloud Sync & Guest Mode**: Works offline/unauthenticated via `localStorage` drafts, or sign in via InsForge Auth (Email/Password, OTP verification, Google/GitHub OAuth) to persist assessments in InsForge Database.
+
+## Project Files
+
+- `index.html` — Self-contained Vanilla JS + CSS web app using `@insforge/sdk`.
+- `vercel.json` — Rewrites `/skill-gap` and `/skill-gap/*` to `/index.html` for Vercel static hosting.
+
+## Deploy on Vercel
+
+```bash
+vercel --prod
+```

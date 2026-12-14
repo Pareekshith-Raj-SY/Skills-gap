@@ -1,0 +1,2969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill GAP — Student Skill Analysis &amp; Learning Roadmap</title>
+  <meta name="description" content="Analyze student skill gaps against target tech roles, visualize readiness scores, and follow a personalized learning roadmap backed by InsForge." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: rgba(79, 70, 229, 0.1);
+
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.12);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --rose: #ef4444;
+  --rose-soft: rgba(239, 68, 68, 0.12);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(79, 70, 229, 0.08), transparent 36%),
+    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.07), transparent 34%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+.container {
+  width: min(1240px, calc(100% - 2rem));
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(246, 248, 252, 0.86);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 68px;
+  flex-wrap: wrap;
+  padding: 0.5rem 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-text strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-text small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.sync-pill.synced .sync-dot { background: var(--emerald); }
+.sync-pill.error .sync-dot { background: var(--rose); }
+
+.auth-area {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-sm { padding: 0.46rem 0.85rem; font-size: 0.82rem; }
+.btn-xs { padding: 0.28rem 0.6rem; font-size: 0.75rem; }
+.btn-block { width: 100%; padding: 0.7rem 1rem; font-size: 0.92rem; }
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.btn-oauth {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.btn-oauth:hover {
+  background: var(--surface-muted);
+}
+
+.badge-count {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.74rem;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Main Layout */
+.main-shell {
+  padding: 1.75rem 0 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  margin-bottom: 0.35rem;
+}
+
+/* Hero Panel */
+.hero-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.hero-head h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hero-sub {
+  margin: 0;
+  max-width: 660px;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+.hero-quick-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.category-bar {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin: 1.2rem 0 0.9rem;
+}
+
+.cat-chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cat-chip.active, .cat-chip:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.85rem;
+}
+
+.role-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.role-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.role-card.active {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, rgba(79, 70, 229, 0.06), #ffffff);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.role-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.role-card h3 {
+  margin: 0.1rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.role-card p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.skeleton-card {
+  height: 112px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* KPI Strip */
+.kpi-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.selected-role-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.35rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.role-banner-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.selected-role-banner h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.selected-role-banner p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.kpi-readiness {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+
+.kpi-ring-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--surface-muted);
+  stroke-width: 8;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 219.91;
+  stroke-dashoffset: 219.91;
+  transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mono { font-family: "JetBrains Mono", monospace; }
+.mono-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.kpi-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.mini-progress-track {
+  height: 7px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.35rem;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--emerald));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* Panels & Analysis Grid */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.panel-header h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.panel-header p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.legend-inline {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+.dot-met { background: var(--emerald); }
+.dot-warn { background: var(--amber); }
+.dot-danger { background: var(--rose); }
+
+/* Skill Matrix */
+.skill-matrix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skill-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color 0.15s ease;
+}
+
+.skill-row.status-met { border-left: 4px solid var(--emerald); }
+.skill-row.status-warn { border-left: 4px solid var(--amber); }
+.skill-row.status-danger { border-left: 4px solid var(--rose); }
+
+.skill-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.skill-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.skill-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.skill-gap-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+}
+
+.gap-met { background: var(--emerald-soft); color: #047857; }
+.gap-warn { background: var(--amber-soft); color: #b45309; }
+.gap-danger { background: var(--rose-soft); color: #b91c1c; }
+
+.rating-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.rate-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border-radius: 7px;
+  padding: 0.38rem 0.25rem;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  position: relative;
+  transition: all 0.14s ease;
+}
+
+.rate-btn strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.82rem;
+}
+
+.rate-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.rate-btn.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+}
+
+.rate-btn.is-target::after {
+  content: "Target";
+  position: absolute;
+  top: -8px;
+  right: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.58rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+/* Radar & Category Visuals */
+.radar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface-muted);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+
+#radarChart {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.radar-legend {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-top: 0.25rem;
+}
+
+.radar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.swatch-target {
+  border: 2px dashed #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.swatch-current {
+  border: 2px solid #4f46e5;
+  background: rgba(79, 70, 229, 0.28);
+}
+
+.category-breakdown {
+  margin-top: 1.2rem;
+}
+
+.category-breakdown h4 {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.category-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cat-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cat-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cat-track {
+  height: 8px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cat-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.notes-box {
+  margin-top: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.notes-box label {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.notes-box textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.notes-box textarea:focus {
+  outline: 2px solid rgba(79, 70, 229, 0.25);
+  border-color: var(--primary);
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.pill-indigo { background: var(--primary-soft); color: var(--primary); }
+.pill-neutral { background: var(--surface-muted); color: var(--ink-secondary); }
+.pill-critical { background: var(--rose-soft); color: #b91c1c; }
+.pill-high { background: var(--amber-soft); color: #b45309; }
+.pill-medium { background: var(--emerald-soft); color: #047857; }
+
+/* Roadmap */
+.roadmap-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-pills {
+  display: inline-flex;
+  background: var(--surface-muted);
+  padding: 0.22rem;
+  border-radius: var(--radius-sm);
+  gap: 0.2rem;
+}
+
+.filter-pill {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.filter-pill.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.roadmap-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 0.85rem;
+}
+
+.task-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--surface);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.task-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.task-card.is-completed {
+  background: #f8fafc;
+  opacity: 0.82;
+}
+
+.task-card.is-completed .task-title {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.task-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.task-title {
+  margin: 0.3rem 0 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.task-skill {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.task-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.status-select {
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.28rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.modal {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.35);
+}
+
+.modal-lg { width: min(640px, 100%); }
+
+.modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.modal-head h3 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+.modal-head p { margin: 0 0 1rem; font-size: 0.86rem; color: var(--ink-secondary); }
+
+.oauth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1rem 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--border);
+}
+
+.divider span { padding: 0 0.65rem; }
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface-muted);
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  padding: 0.45rem 0.5rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.field input, .field select {
+  padding: 0.58rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.88rem;
+  background: var(--surface);
+}
+
+.mono-input {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 1.15rem !important;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.alert {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+}
+
+.alert-error { background: var(--rose-soft); color: #b91c1c; }
+.alert-success { background: var(--emerald-soft); color: #047857; }
+
+.skills-builder-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.custom-skill-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.custom-skill-row {
+  display: grid;
+  grid-template-columns: 1.5fr 0.9fr 0.7fr 0.8fr auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.saved-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.toast-stack {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast {
+  background: var(--ink);
+  color: #fff;
+  padding: 0.68rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  animation: slideUp 0.2s ease;
+}
+
+.toast.success { background: #065f46; }
+.toast.error { background: #991b1b; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+@media (max-width: 980px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analysis-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .rating-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .form-row { grid-template-columns: 1fr; }
+  .custom-skill-row { grid-template-columns: 1fr 1fr; }
+}
+
+</style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" aria-label="Skill GAP Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M12 7L17 10V15.5L12 18.5L7 15.5V10L12 7Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Skill GAP</strong>
+          <small>Student Skill Analysis</small>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div id="syncPill" class="sync-pill" title="Cloud persistence status">
+          <span class="sync-dot"></span>
+          <span id="syncText">Connecting to InsForge...</span>
+        </div>
+
+        <button id="savedBtn" class="btn btn-ghost btn-sm" type="button" hidden>
+          Saved Analyses <span id="savedCountBadge" class="badge-count">0</span>
+        </button>
+
+        <button id="customRoleBtn" class="btn btn-secondary btn-sm" type="button">
+          + Custom Role
+        </button>
+
+        <div id="authArea" class="auth-area">
+          <button id="openAuthBtn" class="btn btn-primary btn-sm" type="button">Sign In / Sync</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container main-shell">
+    <!-- Hero & Target Role Picker -->
+    <section class="hero-panel">
+      <div class="hero-head">
+        <div>
+          <span class="eyebrow">Student Career Readiness Engine</span>
+          <h1>Benchmark your skills &amp; close the gap faster.</h1>
+          <p class="hero-sub">
+            Select your target role, rate your current proficiency from 0–5, and generate an actionable learning roadmap synced with your InsForge workspace.
+          </p>
+        </div>
+        <div class="hero-quick-actions">
+          <button id="demoFillBtn" class="btn btn-secondary btn-sm" type="button" title="Populate sample student ratings to preview gap analysis">
+            Try Sample Student
+          </button>
+          <button id="resetRatingsBtn" class="btn btn-ghost btn-sm" type="button">
+            Reset Ratings
+          </button>
+          <button id="saveAssessmentBtn" class="btn btn-primary btn-sm" type="button">
+            Save to Cloud
+          </button>
+        </div>
+      </div>
+
+      <div class="category-bar" id="roleCategoryBar" role="tablist" aria-label="Filter target roles by category"></div>
+
+      <div class="role-grid" id="roleGrid" aria-live="polite">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+
+    <!-- Selected Role Summary & KPI Strip -->
+    <section class="kpi-section" aria-label="Skill readiness metrics">
+      <div class="selected-role-banner" id="selectedRoleBanner">
+        <div>
+          <div class="role-banner-meta">
+            <span id="activeRoleCategory" class="pill pill-indigo">Engineering</span>
+            <span id="activeRoleLevel" class="pill pill-neutral">Junior / Entry</span>
+            <span id="activeRoleSalary" class="mono-meta">$75k - $115k</span>
+          </div>
+          <h2 id="activeRoleTitle">Select a Target Role</h2>
+          <p id="activeRoleDesc">Loading role benchmark from InsForge...</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-readiness">
+          <div class="kpi-ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="ring-track" cx="42" cy="42" r="35" />
+              <circle id="readinessRing" class="ring-progress" cx="42" cy="42" r="35" />
+            </svg>
+            <span id="readinessPercent" class="ring-label">0%</span>
+          </div>
+          <div>
+            <span class="kpi-label">Readiness Score</span>
+            <strong id="readinessStatus" class="kpi-value">Getting Started</strong>
+            <p class="kpi-hint">Weighted by skill priority</p>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Skill Gaps Found</span>
+          <strong id="gapsCount" class="kpi-value mono">0 / 0</strong>
+          <p id="criticalGapsText" class="kpi-hint">0 critical priorities below target</p>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Estimated Study Time</span>
+          <strong id="hoursRemaining" class="kpi-value mono">0h</strong>
+          <p class="kpi-hint">Focused hours to reach benchmark</p>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Roadmap Progress</span>
+          <strong id="roadmapProgress" class="kpi-value mono">0 / 0</strong>
+          <div class="mini-progress-track">
+            <div id="roadmapProgressBar" class="mini-progress-fill" style="width: 0%"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Main Analysis Grid: Skill Matrix + Visual Charts -->
+    <section class="analysis-grid">
+      <!-- Left: Interactive Skill Matrix -->
+      <div class="panel matrix-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Skill Proficiency Matrix</h3>
+            <p>Rate your current mastery (0 = None, 5 = Expert) against the role target.</p>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-chip"><span class="dot dot-met"></span>Met</span>
+            <span class="legend-chip"><span class="dot dot-warn"></span>Small Gap</span>
+            <span class="legend-chip"><span class="dot dot-danger"></span>Critical Gap</span>
+          </div>
+        </div>
+
+        <div id="skillMatrixList" class="skill-matrix-list"></div>
+      </div>
+
+      <!-- Right: SVG Radar Chart + Category Breakdown -->
+      <aside class="panel visual-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Competency Radar</h3>
+            <p>Current skill footprint vs. target benchmark</p>
+          </div>
+        </div>
+
+        <div class="radar-wrap">
+          <svg id="radarChart" viewBox="0 0 360 320" role="img" aria-label="Skill Gap Radar Chart"></svg>
+          <div class="radar-legend">
+            <span><i class="swatch swatch-target"></i>Target Role</span>
+            <span><i class="swatch swatch-current"></i>Your Level</span>
+          </div>
+        </div>
+
+        <div class="category-breakdown">
+          <h4>Category Mastery</h4>
+          <div id="categoryBars" class="category-bars"></div>
+        </div>
+
+        <div class="notes-box">
+          <label for="assessmentNotes">Personal Study Notes</label>
+          <textarea id="assessmentNotes" rows="3" placeholder="e.g., Focusing on PostgreSQL indexing &amp; REST auth before internship interviews..."></textarea>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Learning Roadmap Section -->
+    <section class="panel roadmap-panel">
+      <div class="panel-header roadmap-header">
+        <div>
+          <h3>Personalized Learning Roadmap</h3>
+          <p>Prioritized study plan derived from your largest skill gaps.</p>
+        </div>
+        <div class="roadmap-controls">
+          <div class="filter-pills" id="roadmapFilterPills" role="tablist">
+            <button class="filter-pill active" data-filter="all" type="button">All</button>
+            <button class="filter-pill" data-filter="todo" type="button">To Do</button>
+            <button class="filter-pill" data-filter="in_progress" type="button">In Progress</button>
+            <button class="filter-pill" data-filter="completed" type="button">Completed</button>
+          </div>
+          <button id="addTaskBtn" class="btn btn-secondary btn-sm" type="button">+ Add Task</button>
+          <button id="regenerateRoadmapBtn" class="btn btn-primary btn-sm" type="button">Generate from Gaps</button>
+        </div>
+      </div>
+
+      <div id="roadmapList" class="roadmap-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Skill GAP Student Skill Analysis &bull; Built with Vanilla JS &amp; InsForge</span>
+      <a href="https://insforge.dev" target="_blank" rel="noopener noreferrer">Powered by InsForge</a>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="modal-close" data-close="authModal" aria-label="Close modal">&times;</button>
+      <div class="modal-head">
+        <span class="eyebrow">InsForge Cloud Sync</span>
+        <h3 id="authModalTitle">Sign in to save your progress</h3>
+        <p>Persist your skill ratings, roadmaps, and custom career benchmarks across devices.</p>
+      </div>
+
+      <div id="oauthSection" class="oauth-grid">
+        <button id="googleOAuthBtn" class="btn btn-oauth" type="button">
+          <span>G</span> Continue with Google
+        </button>
+        <button id="githubOAuthBtn" class="btn btn-oauth" type="button">
+          <span>GH</span> Continue with GitHub
+        </button>
+      </div>
+
+      <div class="divider"><span>or with email</span></div>
+
+      <div class="auth-tabs" id="authTabs">
+        <button class="auth-tab active" data-tab="signin" type="button">Sign In</button>
+        <button class="auth-tab" data-tab="signup" type="button">Sign Up</button>
+        <button class="auth-tab" data-tab="reset" type="button">Reset Password</button>
+      </div>
+
+      <div id="authAlert" class="alert" hidden></div>
+
+      <!-- Sign In Form -->
+      <form id="signinForm" class="auth-form">
+        <div class="field">
+          <label for="signinEmail">Email</label>
+          <input id="signinEmail" type="email" required autocomplete="email" placeholder="student@university.edu" />
+        </div>
+        <div class="field">
+          <label for="signinPassword">Password</label>
+          <input id="signinPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="auth-form" hidden>
+        <div class="field">
+          <label for="signupName">Full Name</label>
+          <input id="signupName" type="text" required autocomplete="name" placeholder="Alex Rivera" />
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email" required autocomplete="email" placeholder="student@university.edu" />
+        </div>
+        <div class="field">
+          <label for="signupPassword">Password (min 6 characters)</label>
+          <input id="signupPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Create a password" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Create Account</button>
+      </form>
+
+      <!-- 6-digit Email Verification Form -->
+      <form id="verifyEmailForm" class="auth-form" hidden>
+        <p class="verify-hint">We sent a 6-digit verification code to <strong id="verifyEmailTarget"></strong>. Enter it below to activate and sign in.</p>
+        <div class="field">
+          <label for="verifyCodeInput">6-Digit Code</label>
+          <input id="verifyCodeInput" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" class="mono-input" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Verify &amp; Continue</button>
+        <button id="resendCodeBtn" class="btn btn-ghost btn-block" type="button">Resend Verification Code</button>
+      </form>
+
+      <!-- Password Reset Form -->
+      <form id="resetForm" class="auth-form" hidden>
+        <div id="resetStep1">
+          <div class="field">
+            <label for="resetEmail">Account Email</label>
+            <input id="resetEmail" type="email" required placeholder="student@university.edu" />
+          </div>
+          <button id="sendResetBtn" class="btn btn-primary btn-block" type="button">Send 6-Digit Reset Code</button>
+        </div>
+        <div id="resetStep2" hidden>
+          <div class="field">
+            <label for="resetCode">6-Digit Reset Code</label>
+            <input id="resetCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="mono-input" />
+          </div>
+          <div class="field">
+            <label for="resetNewPassword">New Password (min 6 characters)</label>
+            <input id="resetNewPassword" type="password" minlength="6" placeholder="Enter new password" />
+          </div>
+          <button id="confirmResetBtn" class="btn btn-primary btn-block" type="button">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Role Modal -->
+  <div id="customRoleModal" class="modal-backdrop" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="customRoleTitle">
+      <button class="modal-close" data-close="customRoleModal" aria-label="Close modal">&times;</button>
+      <div class="modal-head">
+        <span class="eyebrow">Custom Benchmark</span>
+        <h3 id="customRoleTitle">Create a Custom Target Role</h3>
+        <p>Define your dream role and required skills (saved to your InsForge account).</p>
+      </div>
+      <form id="customRoleForm" class="auth-form">
+        <div class="form-row">
+          <div class="field">
+            <label for="customTitle">Role Title</label>
+            <input id="customTitle" type="text" required placeholder="e.g., Embedded Robotics Engineer" />
+          </div>
+          <div class="field">
+            <label for="customCategory">Category</label>
+            <select id="customCategory">
+              <option value="Engineering">Engineering</option>
+              <option value="Data & AI">Data &amp; AI</option>
+              <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+              <option value="Security">Security</option>
+              <option value="Product & Design">Product &amp; Design</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="customDesc">Role Summary</label>
+          <input id="customDesc" type="text" required placeholder="Build real-time firmware and autonomous perception stacks." />
+        </div>
+        <div class="field">
+          <div class="skills-builder-head">
+            <label>Required Skills (at least 3 recommended)</label>
+            <button id="addCustomSkillRowBtn" class="btn btn-ghost btn-xs" type="button">+ Add Skill</button>
+          </div>
+          <div id="customSkillRows" class="custom-skill-rows"></div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save Target Role</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Study Task Modal -->
+  <div id="addTaskModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTaskTitle">
+      <button class="modal-close" data-close="addTaskModal" aria-label="Close modal">&times;</button>
+      <div class="modal-head">
+        <span class="eyebrow">Roadmap</span>
+        <h3 id="addTaskTitle">Add Learning Task</h3>
+      </div>
+      <form id="addTaskForm" class="auth-form">
+        <div class="field">
+          <label for="taskSkillSelect">Skill</label>
+          <select id="taskSkillSelect" required></select>
+        </div>
+        <div class="field">
+          <label for="taskTitleInput">Task Title</label>
+          <input id="taskTitleInput" type="text" required placeholder="e.g., Build a CRUD API with RLS policies" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="taskHoursInput">Estimated Hours</label>
+            <input id="taskHoursInput" type="number" min="1" max="100" value="6" required />
+          </div>
+          <div class="field">
+            <label for="taskPrioritySelect">Priority</label>
+            <select id="taskPrioritySelect">
+              <option value="critical">Critical</option>
+              <option value="high" selected>High</option>
+              <option value="medium">Medium</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="taskUrlInput">Resource URL (optional)</label>
+          <input id="taskUrlInput" type="url" placeholder="https://developer.mozilla.org/..." />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Add to Roadmap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Saved Assessments Modal -->
+  <div id="savedModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+      <button class="modal-close" data-close="savedModal" aria-label="Close modal">&times;</button>
+      <div class="modal-head">
+        <span class="eyebrow">InsForge Database</span>
+        <h3 id="savedModalTitle">Your Saved Skill Analyses</h3>
+        <p>Switch between roles you have previously analyzed and saved.</p>
+      </div>
+      <div id="savedAssessmentsList" class="saved-list"></div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module">
+// Public InsForge client configuration (safe for browser use with RLS enabled).
+const INSFORGE_URL = "https://sz2ur75g.us-east.insforge.app";
+const INSFORGE_ANON_KEY = "anon_95d604af9d8e03db7bfd680ddaf5d390cc3bf3b306d65812e51cc6fc85256164";
+
+import { createClient } from "https://esm.sh/@insforge/sdk@1.5.2";
+
+const insforge = createClient({
+  baseUrl: INSFORGE_URL,
+  anonKey: INSFORGE_ANON_KEY,
+});
+
+const LEVEL_LABELS = ["None", "Aware", "Basic", "Interm.", "Proficient", "Expert"];
+const PRIORITY_WEIGHTS = { critical: 1.5, high: 1.2, medium: 1.0 };
+const LOCAL_DRAFT_KEY = "skillgap_guest_draft_v1";
+
+const state = {
+  user: null,
+  authLoading: true,
+  pendingVerifyEmail: "",
+  resetEmail: "",
+  roles: [],
+  skillsByRole: {},
+  activeCategory: "All",
+  selectedRoleId: null,
+  ratings: {}, // { [skillName]: number (0..5) }
+  notes: "",
+  roadmapFilter: "all",
+  tasks: [], // current role's roadmap tasks
+  savedAssessments: [], // fetched from InsForge when logged in
+  activeAssessmentId: null,
+  saveTimer: null,
+};
+
+// DOM references
+const els = {
+  syncPill: document.getElementById("syncPill"),
+  syncText: document.getElementById("syncText"),
+  savedBtn: document.getElementById("savedBtn"),
+  savedCountBadge: document.getElementById("savedCountBadge"),
+  customRoleBtn: document.getElementById("customRoleBtn"),
+  authArea: document.getElementById("authArea"),
+  roleCategoryBar: document.getElementById("roleCategoryBar"),
+  roleGrid: document.getElementById("roleGrid"),
+  activeRoleCategory: document.getElementById("activeRoleCategory"),
+  activeRoleLevel: document.getElementById("activeRoleLevel"),
+  activeRoleSalary: document.getElementById("activeRoleSalary"),
+  activeRoleTitle: document.getElementById("activeRoleTitle"),
+  activeRoleDesc: document.getElementById("activeRoleDesc"),
+  readinessRing: document.getElementById("readinessRing"),
+  readinessPercent: document.getElementById("readinessPercent"),
+  readinessStatus: document.getElementById("readinessStatus"),
+  gapsCount: document.getElementById("gapsCount"),
+  criticalGapsText: document.getElementById("criticalGapsText"),
+  hoursRemaining: document.getElementById("hoursRemaining"),
+  roadmapProgress: document.getElementById("roadmapProgress"),
+  roadmapProgressBar: document.getElementById("roadmapProgressBar"),
+  skillMatrixList: document.getElementById("skillMatrixList"),
+  radarChart: document.getElementById("radarChart"),
+  categoryBars: document.getElementById("categoryBars"),
+  assessmentNotes: document.getElementById("assessmentNotes"),
+  roadmapFilterPills: document.getElementById("roadmapFilterPills"),
+  roadmapList: document.getElementById("roadmapList"),
+  demoFillBtn: document.getElementById("demoFillBtn"),
+  resetRatingsBtn: document.getElementById("resetRatingsBtn"),
+  saveAssessmentBtn: document.getElementById("saveAssessmentBtn"),
+  regenerateRoadmapBtn: document.getElementById("regenerateRoadmapBtn"),
+  addTaskBtn: document.getElementById("addTaskBtn"),
+  authModal: document.getElementById("authModal"),
+  authTabs: document.getElementById("authTabs"),
+  authAlert: document.getElementById("authAlert"),
+  signinForm: document.getElementById("signinForm"),
+  signupForm: document.getElementById("signupForm"),
+  verifyEmailForm: document.getElementById("verifyEmailForm"),
+  verifyEmailTarget: document.getElementById("verifyEmailTarget"),
+  verifyCodeInput: document.getElementById("verifyCodeInput"),
+  resendCodeBtn: document.getElementById("resendCodeBtn"),
+  resetForm: document.getElementById("resetForm"),
+  resetStep1: document.getElementById("resetStep1"),
+  resetStep2: document.getElementById("resetStep2"),
+  sendResetBtn: document.getElementById("sendResetBtn"),
+  confirmResetBtn: document.getElementById("confirmResetBtn"),
+  googleOAuthBtn: document.getElementById("googleOAuthBtn"),
+  githubOAuthBtn: document.getElementById("githubOAuthBtn"),
+  customRoleModal: document.getElementById("customRoleModal"),
+  customRoleForm: document.getElementById("customRoleForm"),
+  customSkillRows: document.getElementById("customSkillRows"),
+  addCustomSkillRowBtn: document.getElementById("addCustomSkillRowBtn"),
+  addTaskModal: document.getElementById("addTaskModal"),
+  addTaskForm: document.getElementById("addTaskForm"),
+  taskSkillSelect: document.getElementById("taskSkillSelect"),
+  savedModal: document.getElementById("savedModal"),
+  savedAssessmentsList: document.getElementById("savedAssessmentsList"),
+  toastStack: document.getElementById("toastStack"),
+};
+
+// Utilities
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeUrl(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function toast(message, type = "info") {
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  els.toastStack.appendChild(el);
+  setTimeout(() => {
+    el.remove();
+  }, 3400);
+}
+
+function setSyncStatus(mode, text) {
+  els.syncPill.className = `sync-pill ${mode}`;
+  els.syncText.textContent = text;
+}
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.hidden = false;
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.hidden = true;
+}
+
+function showAuthAlert(msg, type = "error") {
+  els.authAlert.textContent = msg;
+  els.authAlert.className = `alert alert-${type}`;
+  els.authAlert.hidden = false;
+}
+
+function hideAuthAlert() {
+  els.authAlert.hidden = true;
+}
+
+// Local guest draft persistence
+function loadGuestDraft() {
+  try {
+    const raw = localStorage.getItem(LOCAL_DRAFT_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveGuestDraftForRole(roleId) {
+  if (!roleId) return;
+  const draft = loadGuestDraft();
+  draft.selectedRoleId = roleId;
+  draft.byRole = draft.byRole || {};
+  draft.byRole[roleId] = {
+    ratings: state.ratings,
+    notes: state.notes,
+    tasks: state.tasks,
+  };
+  try {
+    localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // ignore storage quota issues
+  }
+}
+
+// Initialization
+async function init() {
+  wireEvents();
+  seedCustomSkillBuilderRows();
+
+  await hydrateAuth();
+  await loadRolesAndSkills();
+
+  if (state.user) {
+    await loadUserAssessments();
+  }
+
+  selectInitialRole();
+  renderAll();
+}
+
+async function hydrateAuth() {
+  state.authLoading = true;
+  renderAuthArea();
+  try {
+    const { data, error } = await insforge.auth.getCurrentUser();
+    if (error || !data?.user) {
+      state.user = null;
+      setSyncStatus("", "Guest Mode (Local Draft)");
+    } else {
+      state.user = data.user;
+      setSyncStatus("synced", "Synced to InsForge");
+    }
+  } catch {
+    state.user = null;
+    setSyncStatus("error", "Offline / Guest Mode");
+  } finally {
+    state.authLoading = false;
+    renderAuthArea();
+  }
+}
+
+async function loadRolesAndSkills() {
+  const { data: roles, error: rolesErr } = await insforge.database
+    .from("target_roles")
+    .select("id, slug, title, category, level, description, avg_salary_range, is_system, user_id")
+    .order("is_system", { ascending: false })
+    .order("title", { ascending: true })
+    .limit(50);
+
+  if (rolesErr) {
+    setSyncStatus("error", "InsForge Read Error");
+    toast("Could not load target roles: " + rolesErr.message, "error");
+    return;
+  }
+
+  const { data: skills, error: skillsErr } = await insforge.database
+    .from("role_skills")
+    .select("id, role_id, skill_name, category, required_level, priority, resource_title, resource_url, est_hours")
+    .order("required_level", { ascending: false })
+    .limit(400);
+
+  if (skillsErr) {
+    toast("Could not load role skills: " + skillsErr.message, "error");
+    return;
+  }
+
+  state.roles = roles || [];
+  state.skillsByRole = {};
+  for (const skill of skills || []) {
+    if (!state.skillsByRole[skill.role_id]) {
+      state.skillsByRole[skill.role_id] = [];
+    }
+    state.skillsByRole[skill.role_id].push(skill);
+  }
+
+  if (!state.user) {
+    setSyncStatus("", "Guest Mode (InsForge Ready)");
+  }
+}
+
+async function loadUserAssessments() {
+  if (!state.user) return;
+  const { data, error } = await insforge.database
+    .from("student_assessments")
+    .select("id, role_id, readiness_score, notes, updated_at")
+    .eq("user_id", state.user.id)
+    .order("updated_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    toast("Failed to load saved analyses: " + error.message, "error");
+    return;
+  }
+  state.savedAssessments = data || [];
+  els.savedBtn.hidden = false;
+  els.savedCountBadge.textContent = String(state.savedAssessments.length);
+}
+
+function selectInitialRole() {
+  if (!state.roles.length) return;
+  const draft = loadGuestDraft();
+  const preferredId =
+    (state.savedAssessments[0] && state.savedAssessments[0].role_id) ||
+    draft.selectedRoleId ||
+    state.roles[0].id;
+
+  const exists = state.roles.some((r) => r.id === preferredId);
+  const roleId = exists ? preferredId : state.roles[0].id;
+  void switchRole(roleId, { skipSave: true });
+}
+
+async function switchRole(roleId, options = {}) {
+  state.selectedRoleId = roleId;
+  state.activeAssessmentId = null;
+  state.ratings = {};
+  state.notes = "";
+  state.tasks = [];
+
+  const skills = state.skillsByRole[roleId] || [];
+  for (const s of skills) {
+    state.ratings[s.skill_name] = 0;
+  }
+
+  // Check saved assessment in InsForge if authenticated
+  if (state.user) {
+    const existing = state.savedAssessments.find((a) => a.role_id === roleId);
+    if (existing) {
+      state.activeAssessmentId = existing.id;
+      state.notes = existing.notes || "";
+      await loadAssessmentDetails(existing.id);
+    } else {
+      // Load any local guest draft if user hasn't saved this role yet
+      const draft = loadGuestDraft();
+      const roleDraft = draft.byRole?.[roleId];
+      if (roleDraft) {
+        state.ratings = { ...state.ratings, ...(roleDraft.ratings || {}) };
+        state.notes = roleDraft.notes || "";
+        state.tasks = Array.isArray(roleDraft.tasks) ? roleDraft.tasks : [];
+      } else {
+        state.tasks = buildDefaultRoadmapTasks(skills, state.ratings);
+      }
+    }
+  } else {
+    const draft = loadGuestDraft();
+    const roleDraft = draft.byRole?.[roleId];
+    if (roleDraft) {
+      state.ratings = { ...state.ratings, ...(roleDraft.ratings || {}) };
+      state.notes = roleDraft.notes || "";
+      state.tasks = Array.isArray(roleDraft.tasks) ? roleDraft.tasks : [];
+    } else {
+      state.tasks = buildDefaultRoadmapTasks(skills, state.ratings);
+    }
+    if (!options.skipSave) {
+      saveGuestDraftForRole(roleId);
+    }
+  }
+
+  renderAll();
+}
+
+async function loadAssessmentDetails(assessmentId) {
+  const [{ data: ratingRows }, { data: taskRows }] = await Promise.all([
+    insforge.database
+      .from("student_skill_ratings")
+      .select("skill_name, current_level")
+      .eq("assessment_id", assessmentId)
+      .limit(100),
+    insforge.database
+      .from("roadmap_tasks")
+      .select("id, skill_name, title, resource_url, est_hours, priority, status")
+      .eq("assessment_id", assessmentId)
+      .order("created_at", { ascending: true })
+      .limit(200),
+  ]);
+
+  for (const row of ratingRows || []) {
+    state.ratings[row.skill_name] = row.current_level;
+  }
+  state.tasks = taskRows || [];
+}
+
+// Calculations
+function getActiveRole() {
+  return state.roles.find((r) => r.id === state.selectedRoleId) || null;
+}
+
+function getActiveSkills() {
+  return state.skillsByRole[state.selectedRoleId] || [];
+}
+
+function computeMetrics() {
+  const skills = getActiveSkills();
+  if (!skills.length) {
+    return {
+      readiness: 0,
+      gapsCount: 0,
+      totalSkills: 0,
+      criticalGaps: 0,
+      hoursLeft: 0,
+      categoryStats: {},
+    };
+  }
+
+  let weightedSum = 0;
+  let totalWeight = 0;
+  let gapsCount = 0;
+  let criticalGaps = 0;
+  let hoursLeft = 0;
+  const categoryStats = {};
+
+  for (const s of skills) {
+    const cur = Number(state.ratings[s.skill_name] ?? 0);
+    const req = Number(s.required_level);
+    const weight = PRIORITY_WEIGHTS[s.priority] || 1.0;
+    const ratio = Math.min(cur, req) / req;
+
+    weightedSum += ratio * weight;
+    totalWeight += weight;
+
+    if (cur < req) {
+      gapsCount += 1;
+      if (s.priority === "critical") criticalGaps += 1;
+      hoursLeft += Math.round(((req - cur) / req) * s.est_hours);
+    }
+
+    if (!categoryStats[s.category]) {
+      categoryStats[s.category] = { sum: 0, count: 0 };
+    }
+    categoryStats[s.category].sum += ratio * 100;
+    categoryStats[s.category].count += 1;
+  }
+
+  const readiness = totalWeight ? Math.round((weightedSum / totalWeight) * 100) : 0;
+  return {
+    readiness,
+    gapsCount,
+    totalSkills: skills.length,
+    criticalGaps,
+    hoursLeft,
+    categoryStats,
+  };
+}
+
+function buildDefaultRoadmapTasks(skills, ratings) {
+  const priorityOrder = { critical: 0, high: 1, medium: 2 };
+  return skills
+    .filter((s) => Number(ratings[s.skill_name] ?? 0) < s.required_level)
+    .sort((a, b) => {
+      const pDiff = (priorityOrder[a.priority] ?? 2) - (priorityOrder[b.priority] ?? 2);
+      if (pDiff !== 0) return pDiff;
+      const gapA = a.required_level - (ratings[a.skill_name] ?? 0);
+      const gapB = b.required_level - (ratings[b.skill_name] ?? 0);
+      return gapB - gapA;
+    })
+    .map((s) => {
+      const cur = Number(ratings[s.skill_name] ?? 0);
+      const gapRatio = (s.required_level - cur) / s.required_level;
+      return {
+        id: crypto.randomUUID(),
+        skill_name: s.skill_name,
+        title: `Study ${s.resource_title} (Lv ${cur} → Lv ${s.required_level})`,
+        resource_url: s.resource_url,
+        est_hours: Math.max(2, Math.round(s.est_hours * gapRatio)),
+        priority: s.priority,
+        status: "todo",
+      };
+    });
+}
+
+// Cloud Persistence (InsForge)
+function scheduleAutoSave() {
+  saveGuestDraftForRole(state.selectedRoleId);
+  if (!state.user) return;
+
+  setSyncStatus("", "Saving changes...");
+  if (state.saveTimer) clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(() => {
+    void persistAssessmentToInsForge({ silent: true });
+  }, 850);
+}
+
+async function persistAssessmentToInsForge({ silent = false } = {}) {
+  if (!state.user) {
+    openModal("authModal");
+    toast("Sign in to sync your analysis to InsForge cloud.", "info");
+    return;
+  }
+
+  const role = getActiveRole();
+  if (!role) return;
+
+  const skills = getActiveSkills();
+  const metrics = computeMetrics();
+  setSyncStatus("", "Syncing...");
+
+  try {
+    let assessmentId = state.activeAssessmentId;
+
+    if (!assessmentId) {
+      // Check if an assessment row already exists for this user + role
+      const { data: found } = await insforge.database
+        .from("student_assessments")
+        .select("id")
+        .eq("user_id", state.user.id)
+        .eq("role_id", role.id)
+        .maybeSingle();
+
+      if (found?.id) {
+        assessmentId = found.id;
+      }
+    }
+
+    if (assessmentId) {
+      const { error: updErr } = await insforge.database
+        .from("student_assessments")
+        .update({
+          readiness_score: metrics.readiness,
+          notes: state.notes || null,
+          student_name: state.user.profile?.name || state.user.email,
+        })
+        .eq("id", assessmentId);
+
+      if (updErr) throw updErr;
+    } else {
+      const { data: inserted, error: insErr } = await insforge.database
+        .from("student_assessments")
+        .insert([
+          {
+            user_id: state.user.id,
+            role_id: role.id,
+            student_name: state.user.profile?.name || state.user.email,
+            readiness_score: metrics.readiness,
+            notes: state.notes || null,
+          },
+        ])
+        .select("id")
+        .single();
+
+      if (insErr) throw insErr;
+      assessmentId = inserted.id;
+      state.activeAssessmentId = assessmentId;
+    }
+
+    // Sync skill ratings (replace for this assessment cleanly)
+    const { error: delRatingsErr } = await insforge.database
+      .from("student_skill_ratings")
+      .delete()
+      .eq("assessment_id", assessmentId);
+    if (delRatingsErr) throw delRatingsErr;
+
+    if (skills.length) {
+      const ratingPayload = skills.map((s) => ({
+        assessment_id: assessmentId,
+        user_id: state.user.id,
+        skill_name: s.skill_name,
+        current_level: Number(state.ratings[s.skill_name] ?? 0),
+        target_level: s.required_level,
+      }));
+      const { error: insRatingsErr } = await insforge.database
+        .from("student_skill_ratings")
+        .insert(ratingPayload);
+      if (insRatingsErr) throw insRatingsErr;
+    }
+
+    // Sync roadmap tasks
+    const { error: delTasksErr } = await insforge.database
+      .from("roadmap_tasks")
+      .delete()
+      .eq("assessment_id", assessmentId);
+    if (delTasksErr) throw delTasksErr;
+
+    if (state.tasks.length) {
+      const taskPayload = state.tasks.map((t) => ({
+        assessment_id: assessmentId,
+        user_id: state.user.id,
+        skill_name: t.skill_name,
+        title: t.title,
+        resource_url: t.resource_url || null,
+        est_hours: Math.max(1, Number(t.est_hours || 4)),
+        priority: t.priority || "high",
+        status: t.status || "todo",
+      }));
+      const { data: savedTasks, error: insTasksErr } = await insforge.database
+        .from("roadmap_tasks")
+        .insert(taskPayload)
+        .select("id, skill_name, title, resource_url, est_hours, priority, status");
+      if (insTasksErr) throw insTasksErr;
+      if (savedTasks) state.tasks = savedTasks;
+    }
+
+    await loadUserAssessments();
+    setSyncStatus("synced", "Synced to InsForge");
+    if (!silent) toast("Skill analysis saved to InsForge!", "success");
+  } catch (err) {
+    setSyncStatus("error", "Sync Error");
+    toast("Save failed: " + (err?.message || "Unknown error"), "error");
+  }
+}
+
+// Rendering
+function renderAll() {
+  renderCategoryBar();
+  renderRoleGrid();
+  renderActiveRoleBanner();
+  renderKPIs();
+  renderSkillMatrix();
+  renderRadarChart();
+  renderCategoryBars();
+  renderRoadmap();
+  els.assessmentNotes.value = state.notes || "";
+}
+
+function renderAuthArea() {
+  if (state.authLoading) {
+    els.authArea.innerHTML = `<span class="sync-pill">Checking session...</span>`;
+    return;
+  }
+
+  if (state.user) {
+    const label = state.user.profile?.name || state.user.email || "Student";
+    const initial = label.trim().charAt(0).toUpperCase() || "S";
+    els.authArea.innerHTML = `
+      <div class="user-chip" title="${escapeHtml(state.user.email)}">
+        <span class="user-avatar">${escapeHtml(initial)}</span>
+        <span>${escapeHtml(label)}</span>
+      </div>
+      <button id="signOutBtn" class="btn btn-ghost btn-sm" type="button">Sign Out</button>
+    `;
+    document.getElementById("signOutBtn")?.addEventListener("click", handleSignOut);
+  } else {
+    els.authArea.innerHTML = `
+      <button id="openAuthBtn" class="btn btn-primary btn-sm" type="button">Sign In / Sync</button>
+    `;
+    document.getElementById("openAuthBtn")?.addEventListener("click", () => openModal("authModal"));
+  }
+}
+
+function renderCategoryBar() {
+  const categories = ["All", ...new Set(state.roles.map((r) => r.category))];
+  els.roleCategoryBar.innerHTML = categories
+    .map(
+      (cat) => `
+      <button class="cat-chip ${state.activeCategory === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}" type="button">
+        ${escapeHtml(cat)}
+      </button>
+    `
+    )
+    .join("");
+
+  els.roleCategoryBar.querySelectorAll(".cat-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeCategory = btn.dataset.cat;
+      renderCategoryBar();
+      renderRoleGrid();
+    });
+  });
+}
+
+function renderRoleGrid() {
+  const filtered =
+    state.activeCategory === "All"
+      ? state.roles
+      : state.roles.filter((r) => r.category === state.activeCategory);
+
+  if (!filtered.length) {
+    els.roleGrid.innerHTML = `<div class="empty-state">No roles in this category yet.</div>`;
+    return;
+  }
+
+  els.roleGrid.innerHTML = filtered
+    .map((role) => {
+      const skillCount = (state.skillsByRole[role.id] || []).length;
+      const isSelected = role.id === state.selectedRoleId;
+      return `
+        <button class="role-card ${isSelected ? "active" : ""}" data-role-id="${escapeHtml(role.id)}" type="button">
+          <div class="role-card-top">
+            <span class="pill ${role.is_system ? "pill-indigo" : "pill-high"}">
+              ${escapeHtml(role.is_system ? role.category : "Custom")}
+            </span>
+            <span class="mono-meta">${skillCount} skills</span>
+          </div>
+          <h3>${escapeHtml(role.title)}</h3>
+          <p>${escapeHtml(role.description)}</p>
+        </button>
+      `;
+    })
+    .join("");
+
+  els.roleGrid.querySelectorAll(".role-card").forEach((card) => {
+    card.addEventListener("click", () => void switchRole(card.dataset.roleId));
+  });
+}
+
+function renderActiveRoleBanner() {
+  const role = getActiveRole();
+  if (!role) return;
+  els.activeRoleCategory.textContent = role.category;
+  els.activeRoleLevel.textContent = role.level;
+  els.activeRoleSalary.textContent = role.avg_salary_range || "Custom Role";
+  els.activeRoleTitle.textContent = role.title;
+  els.activeRoleDesc.textContent = role.description;
+}
+
+function renderKPIs() {
+  const metrics = computeMetrics();
+  const circumference = 2 * Math.PI * 35; // r=35
+  const offset = circumference - (metrics.readiness / 100) * circumference;
+
+  els.readinessRing.style.strokeDashoffset = String(offset);
+  els.readinessRing.style.stroke =
+    metrics.readiness >= 80 ? "#10b981" : metrics.readiness >= 50 ? "#4f46e5" : "#f59e0b";
+  els.readinessPercent.textContent = `${metrics.readiness}%`;
+
+  let statusLabel = "Early Stage";
+  if (metrics.readiness >= 85) statusLabel = "Job Ready";
+  else if (metrics.readiness >= 65) statusLabel = "Almost There";
+  else if (metrics.readiness >= 40) statusLabel = "Building Momentum";
+  els.readinessStatus.textContent = statusLabel;
+
+  els.gapsCount.textContent = `${metrics.gapsCount} / ${metrics.totalSkills}`;
+  els.criticalGapsText.textContent = `${metrics.criticalGaps} critical ${metrics.criticalGaps === 1 ? "priority" : "priorities"} below target`;
+  els.hoursRemaining.textContent = `${metrics.hoursLeft}h`;
+
+  const completed = state.tasks.filter((t) => t.status === "completed").length;
+  const totalTasks = state.tasks.length;
+  els.roadmapProgress.textContent = `${completed} / ${totalTasks}`;
+  const pct = totalTasks ? Math.round((completed / totalTasks) * 100) : 0;
+  els.roadmapProgressBar.style.width = `${pct}%`;
+}
+
+function renderSkillMatrix() {
+  const skills = getActiveSkills();
+  if (!skills.length) {
+    els.skillMatrixList.innerHTML = `<div class="empty-state">Select a role to view required skills.</div>`;
+    return;
+  }
+
+  els.skillMatrixList.innerHTML = skills
+    .map((skill) => {
+      const current = Number(state.ratings[skill.skill_name] ?? 0);
+      const target = Number(skill.required_level);
+      const diff = current - target;
+
+      let rowStatus = "status-met";
+      let badgeClass = "gap-met";
+      let badgeText = "Target Met ✓";
+
+      if (diff < 0) {
+        const isCrit = skill.priority === "critical" || diff <= -2;
+        rowStatus = isCrit ? "status-danger" : "status-warn";
+        badgeClass = isCrit ? "gap-danger" : "gap-warn";
+        badgeText = `Gap ${diff} (Target Lv ${target})`;
+      }
+
+      const buttonsHtml = [0, 1, 2, 3, 4, 5]
+        .map((lvl) => {
+          const selected = current === lvl ? "selected" : "";
+          const targetMark = target === lvl ? "is-target" : "";
+          return `
+            <button
+              class="rate-btn ${selected} ${targetMark}"
+              data-skill="${escapeHtml(skill.skill_name)}"
+              data-level="${lvl}"
+              type="button"
+              aria-pressed="${current === lvl}"
+            >
+              <strong>${lvl}</strong>
+              <span>${LEVEL_LABELS[lvl]}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="skill-row ${rowStatus}">
+          <div class="skill-row-top">
+            <div class="skill-title-group">
+              <span class="skill-name">${escapeHtml(skill.skill_name)}</span>
+              <span class="pill pill-neutral">${escapeHtml(skill.category)}</span>
+              <span class="pill pill-${escapeHtml(skill.priority)}">${escapeHtml(skill.priority)}</span>
+            </div>
+            <span class="skill-gap-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+          </div>
+          <div class="rating-bar">${buttonsHtml}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  els.skillMatrixList.querySelectorAll(".rate-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const skillName = btn.dataset.skill;
+      const lvl = Number(btn.dataset.level);
+      state.ratings[skillName] = lvl;
+      renderKPIs();
+      renderSkillMatrix();
+      renderRadarChart();
+      renderCategoryBars();
+      scheduleAutoSave();
+    });
+  });
+
+  // Also refresh task modal skill options
+  els.taskSkillSelect.innerHTML = skills
+    .map((s) => `<option value="${escapeHtml(s.skill_name)}">${escapeHtml(s.skill_name)}</option>`)
+    .join("");
+}
+
+function renderRadarChart() {
+  const skills = getActiveSkills();
+  const svg = els.radarChart;
+  if (skills.length < 3) {
+    svg.innerHTML = `<text x="180" y="160" text-anchor="middle" fill="#64748b" font-size="13">Add at least 3 skills to render radar</text>`;
+    return;
+  }
+
+  const cx = 180;
+  const cy = 160;
+  const maxR = 104;
+  const count = skills.length;
+
+  const pointAt = (index, value) => {
+    const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+    const r = (value / 5) * maxR;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  };
+
+  let gridHtml = "";
+  for (let ring = 1; ring <= 5; ring++) {
+    const pts = skills.map((_, i) => pointAt(i, ring).join(",")).join(" ");
+    gridHtml += `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="${ring === 5 ? 1.4 : 0.9}" opacity="0.8" />`;
+  }
+
+  let axesHtml = "";
+  let labelsHtml = "";
+  skills.forEach((s, i) => {
+    const [ax, ay] = pointAt(i, 5);
+    axesHtml += `<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#cbd5e1" stroke-width="1" />`;
+
+    const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+    const lx = cx + (maxR + 22) * Math.cos(angle);
+    const ly = cy + (maxR + 18) * Math.sin(angle);
+    const anchor = Math.cos(angle) > 0.25 ? "start" : Math.cos(angle) < -0.25 ? "end" : "middle";
+    const shortName = s.skill_name.length > 16 ? s.skill_name.slice(0, 15) + "…" : s.skill_name;
+    labelsHtml += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="10.5" font-weight="600" fill="#334155">${escapeHtml(shortName)}</text>`;
+  });
+
+  const targetPts = skills.map((s, i) => pointAt(i, s.required_level).join(",")).join(" ");
+  const currentPts = skills.map((s, i) => pointAt(i, Number(state.ratings[s.skill_name] ?? 0)).join(",")).join(" ");
+
+  let dotsHtml = "";
+  skills.forEach((s, i) => {
+    const [px, py] = pointAt(i, Number(state.ratings[s.skill_name] ?? 0));
+    dotsHtml += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.8" fill="#4f46e5" stroke="#fff" stroke-width="1.5" />`;
+  });
+
+  svg.innerHTML = `
+    ${gridHtml}
+    ${axesHtml}
+    <polygon points="${targetPts}" fill="rgba(245, 158, 11, 0.1)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3" />
+    <polygon points="${currentPts}" fill="rgba(79, 70, 229, 0.24)" stroke="#4f46e5" stroke-width="2.2" />
+    ${dotsHtml}
+    ${labelsHtml}
+  `;
+}
+
+function renderCategoryBars() {
+  const { categoryStats } = computeMetrics();
+  const entries = Object.entries(categoryStats);
+  if (!entries.length) {
+    els.categoryBars.innerHTML = "";
+    return;
+  }
+
+  els.categoryBars.innerHTML = entries
+    .map(([cat, stat]) => {
+      const pct = Math.round(stat.sum / stat.count);
+      return `
+        <div class="cat-bar-item">
+          <div class="cat-bar-head">
+            <span>${escapeHtml(cat)}</span>
+            <span class="mono">${pct}%</span>
+          </div>
+          <div class="cat-track">
+            <div class="cat-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderRoadmap() {
+  const filtered =
+    state.roadmapFilter === "all"
+      ? state.tasks
+      : state.tasks.filter((t) => t.status === state.roadmapFilter);
+
+  if (!filtered.length) {
+    els.roadmapList.innerHTML = `
+      <div class="empty-state">
+        ${state.tasks.length === 0
+          ? "No skill gaps in this roadmap yet — rate skills or click <strong>Generate from Gaps</strong>."
+          : "No tasks match this status filter."}
+      </div>
+    `;
+    return;
+  }
+
+  els.roadmapList.innerHTML = filtered
+    .map((task) => {
+      const url = safeUrl(task.resource_url);
+      return `
+        <article class="task-card ${task.status === "completed" ? "is-completed" : ""}">
+          <div>
+            <div class="task-top">
+              <span class="pill pill-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span>
+              <span class="mono-meta">${Number(task.est_hours)}h</span>
+            </div>
+            <h4 class="task-title">${escapeHtml(task.title)}</h4>
+            <div class="task-skill">Skill: ${escapeHtml(task.skill_name)}</div>
+          </div>
+          <div class="task-footer">
+            <select class="status-select" data-task-id="${escapeHtml(task.id)}" aria-label="Task status">
+              <option value="todo" ${task.status === "todo" ? "selected" : ""}>To Do</option>
+              <option value="in_progress" ${task.status === "in_progress" ? "selected" : ""}>In Progress</option>
+              <option value="completed" ${task.status === "completed" ? "selected" : ""}>Completed</option>
+            </select>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              ${url ? `<a class="btn btn-ghost btn-xs" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Resource &#8599;</a>` : ""}
+              <button class="btn btn-ghost btn-xs delete-task-btn" data-task-id="${escapeHtml(task.id)}" type="button" title="Remove task">&times;</button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  els.roadmapList.querySelectorAll(".status-select").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const t = state.tasks.find((item) => item.id === sel.dataset.taskId);
+      if (t) {
+        t.status = sel.value;
+        renderKPIs();
+        renderRoadmap();
+        scheduleAutoSave();
+      }
+    });
+  });
+
+  els.roadmapList.querySelectorAll(".delete-task-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.tasks = state.tasks.filter((item) => item.id !== btn.dataset.taskId);
+      renderKPIs();
+      renderRoadmap();
+      scheduleAutoSave();
+    });
+  });
+}
+
+function renderSavedAssessmentsModal() {
+  if (!state.savedAssessments.length) {
+    els.savedAssessmentsList.innerHTML = `<div class="empty-state">No saved analyses yet. Rate a role and click Save to Cloud!</div>`;
+    return;
+  }
+
+  els.savedAssessmentsList.innerHTML = state.savedAssessments
+    .map((item) => {
+      const role = state.roles.find((r) => r.id === item.role_id);
+      const title = role ? role.title : "Saved Role";
+      return `
+        <div class="saved-item">
+          <div>
+            <strong>${escapeHtml(title)}</strong>
+            <div class="mono-meta">Readiness: ${Number(item.readiness_score)}%</div>
+          </div>
+          <div style="display:flex;gap:0.4rem;">
+            <button class="btn btn-secondary btn-xs load-saved-btn" data-role-id="${escapeHtml(item.role_id)}" type="button">Open</button>
+            <button class="btn btn-ghost btn-xs delete-saved-btn" data-id="${escapeHtml(item.id)}" type="button">Delete</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  els.savedAssessmentsList.querySelectorAll(".load-saved-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await switchRole(btn.dataset.roleId);
+      closeModal("savedModal");
+    });
+  });
+
+  els.savedAssessmentsList.querySelectorAll(".delete-saved-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.id;
+      const { error } = await insforge.database
+        .from("student_assessments")
+        .delete()
+        .eq("id", id);
+      if (error) {
+        toast("Delete failed: " + error.message, "error");
+        return;
+      }
+      if (state.activeAssessmentId === id) {
+        state.activeAssessmentId = null;
+      }
+      await loadUserAssessments();
+      renderSavedAssessmentsModal();
+      toast("Deleted saved analysis.", "info");
+    });
+  });
+}
+
+// Custom Role Builder
+function seedCustomSkillBuilderRows() {
+  els.customSkillRows.innerHTML = "";
+  addCustomSkillRow("System Architecture", "Architecture", 4, "critical");
+  addCustomSkillRow("Core Programming", "Core", 4, "high");
+  addCustomSkillRow("Testing & Tooling", "Tools", 3, "medium");
+}
+
+function addCustomSkillRow(name = "", category = "Core", level = 3, priority = "high") {
+  const row = document.createElement("div");
+  row.className = "custom-skill-row";
+  row.innerHTML = `
+    <input type="text" class="cs-name" placeholder="Skill name" value="${escapeHtml(name)}" required />
+    <select class="cs-cat">
+      <option value="Core" ${category === "Core" ? "selected" : ""}>Core</option>
+      <option value="Tools" ${category === "Tools" ? "selected" : ""}>Tools</option>
+      <option value="Architecture" ${category === "Architecture" ? "selected" : ""}>Architecture</option>
+      <option value="Soft Skills" ${category === "Soft Skills" ? "selected" : ""}>Soft Skills</option>
+    </select>
+    <input type="number" class="cs-lvl" min="1" max="5" value="${Number(level)}" title="Required Level (1-5)" required />
+    <select class="cs-prio">
+      <option value="critical" ${priority === "critical" ? "selected" : ""}>Critical</option>
+      <option value="high" ${priority === "high" ? "selected" : ""}>High</option>
+      <option value="medium" ${priority === "medium" ? "selected" : ""}>Medium</option>
+    </select>
+    <button type="button" class="btn btn-ghost btn-xs cs-remove">&times;</button>
+  `;
+  row.querySelector(".cs-remove").addEventListener("click", () => {
+    if (els.customSkillRows.children.length > 1) row.remove();
+  });
+  els.customSkillRows.appendChild(row);
+}
+
+// Auth Actions
+function switchAuthTab(tab) {
+  hideAuthAlert();
+  els.authTabs.querySelectorAll(".auth-tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.tab === tab);
+  });
+  els.signinForm.hidden = tab !== "signin";
+  els.signupForm.hidden = tab !== "signup";
+  els.verifyEmailForm.hidden = tab !== "verify";
+  els.resetForm.hidden = tab !== "reset";
+}
+
+async function handleSignOut() {
+  await insforge.auth.signOut();
+  state.user = null;
+  state.savedAssessments = [];
+  state.activeAssessmentId = null;
+  els.savedBtn.hidden = true;
+  setSyncStatus("", "Guest Mode (Local Draft)");
+  renderAuthArea();
+  await loadRolesAndSkills();
+  selectInitialRole();
+  toast("Signed out.", "info");
+}
+
+async function onAuthSuccess(user) {
+  state.user = user;
+  closeModal("authModal");
+  setSyncStatus("synced", "Synced to InsForge");
+  renderAuthArea();
+  await loadRolesAndSkills();
+  await loadUserAssessments();
+  if (state.selectedRoleId) {
+    await switchRole(state.selectedRoleId, { skipSave: true });
+  }
+  toast("Signed in! Your analyses are synced with InsForge.", "success");
+}
+
+// Event Listeners
+function wireEvents() {
+  // Close modals
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.hidden = true;
+    });
+  });
+
+  // Topbar / Quick actions
+  els.demoFillBtn.addEventListener("click", () => {
+    const skills = getActiveSkills();
+    skills.forEach((s, idx) => {
+      const sample = Math.max(1, Math.min(5, s.required_level - ((idx % 3) === 0 ? 2 : (idx % 2 === 0 ? 0 : 1))));
+      state.ratings[s.skill_name] = sample;
+    });
+    state.tasks = buildDefaultRoadmapTasks(skills, state.ratings);
+    renderKPIs();
+    renderSkillMatrix();
+    renderRadarChart();
+    renderCategoryBars();
+    renderRoadmap();
+    scheduleAutoSave();
+    toast("Populated sample student profile!", "success");
+  });
+
+  els.resetRatingsBtn.addEventListener("click", () => {
+    const skills = getActiveSkills();
+    skills.forEach((s) => {
+      state.ratings[s.skill_name] = 0;
+    });
+    renderKPIs();
+    renderSkillMatrix();
+    renderRadarChart();
+    renderCategoryBars();
+    scheduleAutoSave();
+    toast("Ratings reset to 0.", "info");
+  });
+
+  els.saveAssessmentBtn.addEventListener("click", () => void persistAssessmentToInsForge());
+
+  els.regenerateRoadmapBtn.addEventListener("click", () => {
+    const skills = getActiveSkills();
+    state.tasks = buildDefaultRoadmapTasks(skills, state.ratings);
+    renderKPIs();
+    renderRoadmap();
+    scheduleAutoSave();
+    toast("Roadmap regenerated from your current skill gaps.", "success");
+  });
+
+  els.assessmentNotes.addEventListener("input", () => {
+    state.notes = els.assessmentNotes.value;
+    scheduleAutoSave();
+  });
+
+  // Roadmap filters
+  els.roadmapFilterPills.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      state.roadmapFilter = pill.dataset.filter;
+      els.roadmapFilterPills.querySelectorAll(".filter-pill").forEach((p) => {
+        p.classList.toggle("active", p === pill);
+      });
+      renderRoadmap();
+    });
+  });
+
+  // Saved modal
+  els.savedBtn.addEventListener("click", () => {
+    renderSavedAssessmentsModal();
+    openModal("savedModal");
+  });
+
+  // Add Task modal
+  els.addTaskBtn.addEventListener("click", () => openModal("addTaskModal"));
+  els.addTaskForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const skill_name = els.taskSkillSelect.value;
+    const title = document.getElementById("taskTitleInput").value.trim();
+    const est_hours = Number(document.getElementById("taskHoursInput").value || 4);
+    const priority = document.getElementById("taskPrioritySelect").value;
+    const resource_url = document.getElementById("taskUrlInput").value.trim();
+    if (!title) return;
+
+    state.tasks.unshift({
+      id: crypto.randomUUID(),
+      skill_name,
+      title,
+      resource_url: resource_url || null,
+      est_hours,
+      priority,
+      status: "todo",
+    });
+    els.addTaskForm.reset();
+    closeModal("addTaskModal");
+    renderKPIs();
+    renderRoadmap();
+    scheduleAutoSave();
+    toast("Task added to roadmap.", "success");
+  });
+
+  // Custom Role modal
+  els.customRoleBtn.addEventListener("click", () => {
+    if (!state.user) {
+      openModal("authModal");
+      toast("Sign in to create custom target roles.", "info");
+      return;
+    }
+    openModal("customRoleModal");
+  });
+  els.addCustomSkillRowBtn.addEventListener("click", () => addCustomSkillRow());
+
+  els.customRoleForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.user) return;
+    const title = document.getElementById("customTitle").value.trim();
+    const category = document.getElementById("customCategory").value;
+    const description = document.getElementById("customDesc").value.trim();
+    const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}`;
+
+    const skillRows = [...els.customSkillRows.querySelectorAll(".custom-skill-row")].map((row) => ({
+      skill_name: row.querySelector(".cs-name").value.trim(),
+      category: row.querySelector(".cs-cat").value,
+      required_level: Math.max(1, Math.min(5, Number(row.querySelector(".cs-lvl").value || 3))),
+      priority: row.querySelector(".cs-prio").value,
+      resource_title: "Self-Directed Study",
+      resource_url: "https://roadmap.sh",
+      est_hours: 12,
+    })).filter((s) => s.skill_name);
+
+    if (!skillRows.length) {
+      toast("Add at least one skill.", "error");
+      return;
+    }
+
+    const { data: createdRole, error: roleErr } = await insforge.database
+      .from("target_roles")
+      .insert([
+        {
+          slug,
+          title,
+          category,
+          level: "Custom",
+          description,
+          is_system: false,
+          user_id: state.user.id,
+        },
+      ])
+      .select("id")
+      .single();
+
+    if (roleErr) {
+      toast("Failed to create role: " + roleErr.message, "error");
+      return;
+    }
+
+    const { error: skillsErr } = await insforge.database
+      .from("role_skills")
+      .insert(skillRows.map((s) => ({ ...s, role_id: createdRole.id })));
+
+    if (skillsErr) {
+      toast("Role created, but skills failed: " + skillsErr.message, "error");
+      return;
+    }
+
+    els.customRoleForm.reset();
+    seedCustomSkillBuilderRows();
+    closeModal("customRoleModal");
+    await loadRolesAndSkills();
+    await switchRole(createdRole.id);
+    toast("Custom target role created!", "success");
+  });
+
+  // Auth Tabs
+  els.authTabs.querySelectorAll(".auth-tab").forEach((tab) => {
+    tab.addEventListener("click", () => switchAuthTab(tab.dataset.tab));
+  });
+
+  // OAuth
+  const redirectUrl = window.location.origin + window.location.pathname;
+  els.googleOAuthBtn.addEventListener("click", async () => {
+    const { error } = await insforge.auth.signInWithOAuth("google", { redirectTo: redirectUrl });
+    if (error) showAuthAlert(error.message);
+  });
+  els.githubOAuthBtn.addEventListener("click", async () => {
+    const { error } = await insforge.auth.signInWithOAuth("github", { redirectTo: redirectUrl });
+    if (error) showAuthAlert(error.message);
+  });
+
+  // Sign In
+  els.signinForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideAuthAlert();
+    const email = document.getElementById("signinEmail").value.trim();
+    const password = document.getElementById("signinPassword").value;
+
+    const { data, error } = await insforge.auth.signInWithPassword({ email, password });
+    if (error) {
+      if (error.statusCode === 403) {
+        state.pendingVerifyEmail = email;
+        els.verifyEmailTarget.textContent = email;
+        switchAuthTab("verify");
+        showAuthAlert("Please verify your email with the 6-digit code first.", "error");
+      } else {
+        showAuthAlert(error.message || "Sign in failed.");
+      }
+      return;
+    }
+    await onAuthSuccess(data.user);
+  });
+
+  // Sign Up
+  els.signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideAuthAlert();
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+
+    const { data, error } = await insforge.auth.signUp({ email, password, name });
+    if (error) {
+      showAuthAlert(error.message || "Registration failed.");
+      return;
+    }
+
+    if (data?.requireEmailVerification) {
+      state.pendingVerifyEmail = email;
+      els.verifyEmailTarget.textContent = email;
+      switchAuthTab("verify");
+      showAuthAlert("Account created! Enter the 6-digit verification code sent to your email.", "success");
+    } else if (data?.accessToken && data?.user) {
+      await onAuthSuccess(data.user);
+    }
+  });
+
+  // Verify 6-digit OTP
+  els.verifyEmailForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideAuthAlert();
+    const otp = els.verifyCodeInput.value.trim();
+    const { data, error } = await insforge.auth.verifyEmail({
+      email: state.pendingVerifyEmail,
+      otp,
+    });
+    if (error) {
+      showAuthAlert(error.message || "Invalid or expired verification code.");
+      return;
+    }
+    await onAuthSuccess(data.user);
+  });
+
+  els.resendCodeBtn.addEventListener("click", async () => {
+    if (!state.pendingVerifyEmail) return;
+    const { error } = await insforge.auth.resendVerificationEmail({ email: state.pendingVerifyEmail });
+    if (error) showAuthAlert(error.message);
+    else showAuthAlert("Verification code resent!", "success");
+  });
+
+  // Password Reset
+  els.sendResetBtn.addEventListener("click", async () => {
+    hideAuthAlert();
+    const email = document.getElementById("resetEmail").value.trim();
+    if (!email) return showAuthAlert("Enter your email first.");
+    const { error } = await insforge.auth.sendResetPasswordEmail({ email });
+    if (error) return showAuthAlert(error.message);
+    state.resetEmail = email;
+    els.resetStep1.hidden = true;
+    els.resetStep2.hidden = false;
+    showAuthAlert("Reset code sent! Check your email.", "success");
+  });
+
+  els.confirmResetBtn.addEventListener("click", async () => {
+    hideAuthAlert();
+    const code = document.getElementById("resetCode").value.trim();
+    const newPassword = document.getElementById("resetNewPassword").value;
+    const { data: exData, error: exErr } = await insforge.auth.exchangeResetPasswordToken({
+      email: state.resetEmail,
+      code,
+    });
+    if (exErr || !exData?.token) {
+      return showAuthAlert(exErr?.message || "Invalid reset code.");
+    }
+    const { error: resetErr } = await insforge.auth.resetPassword({
+      newPassword,
+      otp: exData.token,
+    });
+    if (resetErr) return showAuthAlert(resetErr.message);
+
+    els.resetStep1.hidden = false;
+    els.resetStep2.hidden = true;
+    switchAuthTab("signin");
+    showAuthAlert("Password updated! You can now sign in.", "success");
+  });
+}
+
+void init();
+
+</script>
+</body>
+</html>
