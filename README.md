@@ -13,6 +13,21 @@ Student skill-gap analysis, competency radar visualization, and personalized lea
 
 Click any OOP concept below to jump directly to its Java code, or click any file link to open the full class.
 
+### OOP Usage Breakdown (across 31 `.java` files in `src/skillgap`)
+
+| OOP Concept | Share of OOP Architecture | Files Using Concept |
+|---|---|---|
+| [**3. Encapsulation**](#3-encapsulation) | **36.2%** | 25 / 31 (80.6%) |
+| [**6. Composition & Dependency Injection**](#6-composition--dependency-injection) | **20.3%** | 14 / 31 (45.2%) |
+| [**4. Interfaces & Polymorphism**](#4-interfaces--polymorphism) | **17.4%** | 12 / 31 (38.7%) |
+| [**8. Serialization & Immutability**](#8-serialization--immutability) | **8.7%** | 6 / 31 (19.4%) |
+| [**2. Inheritance**](#2-inheritance) | **7.2%** | 5 / 31 (16.1%) |
+| [**5. Enums with Behavior**](#5-enums-with-behavior) | **4.3%** | 3 / 31 (9.7%) |
+| [**1. Abstraction**](#1-abstraction) | **2.9%** | 2 / 31 (6.5%) |
+| [**7. Nested Static Classes & Records**](#7-nested-static-classes--records) | **2.9%** | 2 / 31 (6.5%) |
+
+### Concept Details & File Mapping
+
 | OOP Concept | Where Used | Purpose |
 |---|---|---|
 | [**1. Abstraction**](#1-abstraction) | [`BaseEntity.java`](src/skillgap/model/BaseEntity.java), [`BaseController.java`](src/skillgap/web/BaseController.java) | Defines abstract contracts (`displayLabel()`, `handleRequest(...)`) and hides shared identity, session-cookie, and HTTP response plumbing. |
