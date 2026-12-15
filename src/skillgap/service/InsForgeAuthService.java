@@ -2,8 +2,14 @@ package skillgap.service;
 
 import skillgap.model.InsForgeException;
 import skillgap.model.UserSession;
+import skillgap.util.Html;
 import skillgap.util.Json;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -54,6 +60,50 @@ public class InsForgeAuthService implements AuthService {
     @Override
     public void resendVerification(String email) {
         client.post("/api/auth/email/send-verification", Map.of("email", email), null, false);
+    }
+
+    @Override
+    public String startGoogleOAuth(UserSession session, String redirectUri) {
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+        String verifier = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String challenge = sha256Base64Url(verifier);
+        session.setOauthCodeVerifier(verifier);
+
+        String path = "/api/auth/oauth/google?redirect_uri=" + Html.urlEncode(redirectUri)
+                + "&code_challenge=" + Html.urlEncode(challenge);
+        Map<String, Object> res = Json.asObject(client.get(path, null));
+        String authUrl = Json.str(res, "authUrl");
+        if (authUrl.isEmpty()) {
+            throw new InsForgeException("InsForge did not return a Google OAuth URL.");
+        }
+        return authUrl;
+    }
+
+    @Override
+    public void completeOAuth(UserSession session, String code) {
+        String verifier = session.getOauthCodeVerifier();
+        if (verifier == null || verifier.isBlank()) {
+            throw new InsForgeException("OAuth session expired. Please try signing in with Google again.", 400);
+        }
+        session.setOauthCodeVerifier("");
+        Object raw = client.post(
+                "/api/auth/oauth/exchange?client_type=mobile",
+                Map.of("code", code, "code_verifier", verifier),
+                null,
+                false
+        );
+        applyAuthPayload(session, Json.asObject(raw));
+    }
+
+    private static String sha256Base64Url(String input) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(input.getBytes(StandardCharsets.US_ASCII));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
 
     @Override

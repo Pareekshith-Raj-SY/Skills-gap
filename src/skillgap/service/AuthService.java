@@ -14,5 +14,9 @@ public interface AuthService {
 
     void resendVerification(String email);
 
+    String startGoogleOAuth(UserSession session, String redirectUri);
+
+    void completeOAuth(UserSession session, String code);
+
     void signOut(UserSession session);
 }

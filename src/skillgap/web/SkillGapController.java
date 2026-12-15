@@ -61,6 +61,14 @@ public class SkillGapController extends BaseController {
             sendText(ex, 200, "text/css; charset=utf-8", PageRenderer.loadCss());
             return;
         }
+        if ("/skill-gap/auth/google".equals(path)) {
+            handleGoogleStart(ex, session);
+            return;
+        }
+        if ("/skill-gap/auth/callback".equals(path)) {
+            handleGoogleCallback(ex, req, session);
+            return;
+        }
         if ("/".equals(path) || "/skill-gap".equals(path)) {
             if (req.isPost()) {
                 sendText(ex, 405, "text/plain; charset=utf-8", "Method not allowed");
@@ -322,6 +330,40 @@ public class SkillGapController extends BaseController {
     private String handleSignOut(UserSession session) {
         authService.signOut(session);
         return "Signed out.";
+    }
+
+    private void handleGoogleStart(HttpExchange ex, UserSession session) throws IOException {
+        try {
+            String host = ex.getRequestHeaders().getFirst("Host");
+            if (host == null || host.isBlank()) host = "localhost:8080";
+            String proto = ex.getRequestHeaders().getFirst("X-Forwarded-Proto");
+            if (proto == null || proto.isBlank()) {
+                proto = (host.startsWith("localhost") || host.startsWith("127.0.0.1")) ? "http" : "https";
+            }
+            String callbackUrl = proto + "://" + host + "/skill-gap/auth/callback";
+            String authUrl = authService.startGoogleOAuth(session, callbackUrl);
+            redirect(ex, authUrl);
+        } catch (InsForgeException e) {
+            redirectWithFlash(ex, "/skill-gap", e.getMessage(), "error");
+        }
+    }
+
+    private void handleGoogleCallback(HttpExchange ex, Request req, UserSession session) throws IOException {
+        String code = req.param("insforge_code");
+        if (code.isBlank()) code = req.param("code");
+        if (code.isBlank()) {
+            String err = req.param("error_description");
+            if (err.isBlank()) err = req.param("error");
+            redirectWithFlash(ex, "/skill-gap", err.isBlank() ? "Google sign-in was canceled." : err, "error");
+            return;
+        }
+        try {
+            authService.completeOAuth(session, code);
+            session.replaceSavedSummaries(cloudStore.listSaved(session));
+            redirectWithFlash(ex, "/skill-gap", "Signed in with Google! Synced with InsForge.", "success");
+        } catch (InsForgeException e) {
+            redirectWithFlash(ex, "/skill-gap", e.getMessage(), "error");
+        }
     }
 
     private void persistIfAuthenticated(UserSession session, Role role, StudentAssessment assessment) {

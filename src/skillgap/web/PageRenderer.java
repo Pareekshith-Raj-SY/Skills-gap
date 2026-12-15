@@ -170,7 +170,10 @@ public class PageRenderer {
              .append("<input name=\"otp\" pattern=\"[0-9]{6}\" maxlength=\"6\" required placeholder=\"123456\"></div>")
              .append("<button class=\"btn btn-primary btn-block\" type=\"submit\">Verify &amp; Sign In</button></form>");
         } else {
-            h.append("<form method=\"post\" action=\"/skill-gap/auth/signin\" class=\"stack-form\">")
+            h.append("<a class=\"btn btn-oauth btn-block\" href=\"/skill-gap/auth/google\">")
+             .append("<span>G</span> Continue with Google</a>")
+             .append("<div class=\"auth-divider\"><span>or with email</span></div>")
+             .append("<form method=\"post\" action=\"/skill-gap/auth/signin\" class=\"stack-form\">")
              .append("<div class=\"field\"><label>Email</label><input name=\"email\" type=\"email\" required placeholder=\"student@university.edu\"></div>")
              .append("<div class=\"field\"><label>Password</label><input name=\"password\" type=\"password\" minlength=\"6\" required placeholder=\"••••••••\"></div>")
              .append("<button class=\"btn btn-primary btn-block\" type=\"submit\">Sign In</button></form>")

@@ -19,6 +19,7 @@ public class UserSession {
     private String displayName;
     private String accessToken;
     private String pendingVerifyEmail = "";
+    private String oauthCodeVerifier = "";
     private String selectedCategory = "All";
     private String selectedRoleId;
     private String roadmapFilter = "all";
@@ -78,6 +79,14 @@ public class UserSession {
 
     public void setPendingVerifyEmail(String pendingVerifyEmail) {
         this.pendingVerifyEmail = pendingVerifyEmail == null ? "" : pendingVerifyEmail.trim();
+    }
+
+    public String getOauthCodeVerifier() {
+        return oauthCodeVerifier;
+    }
+
+    public void setOauthCodeVerifier(String oauthCodeVerifier) {
+        this.oauthCodeVerifier = oauthCodeVerifier == null ? "" : oauthCodeVerifier;
     }
 
     public String getSelectedCategory() {
